@@ -48,8 +48,11 @@ java -jar dist/h-dimension.jar
 Layihə qovluğunda Command Prompt və ya PowerShell:
 
 ```bat
+git pull
 run.bat
 ```
+
+`run.bat` JDK-nı həm PATH-də, həm də `C:\Program Files\Microsoft` kimi adi quraşdırma qovluqlarında axtarır.
 
 Bir fayllıq JAR üçün:
 
