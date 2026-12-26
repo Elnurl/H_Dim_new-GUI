@@ -1,6 +1,6 @@
 # H DIMENSION
 
-Java Swing pəncərəsi. İçində H DIMENSION brend nişanı görünür: kub həndəsəli H loqosu və söz nişanı.
+Lokal Java Swing tətbiqi. Pəncərədə H DIMENSION brend nişanı görünür: kub həndəsəli H loqosu və söz nişanı. Windows, macOS və Linux-da JDK ilə işləyir.
 
 ## Nə edir
 
@@ -8,20 +8,45 @@ Java Swing pəncərəsi. İçində H DIMENSION brend nişanı görünür: kub h�
 - Pəncərə ölçüsü dəyişəndə nişanı mütənasib saxlayır
 - `Qaranlıq rejim` / `İşıqlı rejim` düyməsi və `Ctrl+D` görünüşü dəyişir
 
-## İşə salmaq
+## Tələb
 
-JDK 17 və ya daha yenisi lazımdır. İnterfeys şrifti Inter-dir; lisenziya `resources/fonts/OFL.txt` faylındadır.
+JDK 17 və ya daha yenisi. Yoxlamaq üçün:
+
+```sh
+java -version
+javac -version
+```
+
+İnterfeys şrifti Inter-dir; lisenziya `resources/fonts/OFL.txt` faylındadır.
+
+## macOS və Linux
+
+Layihə qovluğunda:
 
 ```sh
 chmod +x run.sh
 ./run.sh
 ```
 
-Əl ilə:
+Bir fayllıq JAR üçün:
 
 ```sh
-mkdir -p out
-javac -encoding UTF-8 -d out src/az/hdimension/*.java
-cp -R resources/. out/
-java -cp out az.hdimension.HDimensionApp
+chmod +x build-jar.sh
+./build-jar.sh
+java -jar dist/h-dimension.jar
+```
+
+## Windows
+
+Layihə qovluğunda Command Prompt və ya PowerShell:
+
+```bat
+run.bat
+```
+
+Bir fayllıq JAR üçün:
+
+```bat
+build-jar.bat
+java -jar dist\h-dimension.jar
 ```
