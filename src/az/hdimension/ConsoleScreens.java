@@ -84,36 +84,40 @@ final class ConsoleScreens {
         page.add(subtitle);
         ConsoleUi.gap(page, 16);
 
-        page.add(ConsoleUi.emptyCard(
-                "System status",
-                "No status yet. Connect a data source after the backend is attached."));
+        JPanel status = ConsoleUi.card();
+        status.setLayout(new BoxLayout(status, BoxLayout.Y_AXIS));
+        status.add(ConsoleUi.title("System status"));
+        ConsoleUi.gap(status, 8);
+        status.add(ConsoleUi.kv(new String[][] {
+                {"Status", "—"},
+                {"Last update", "—"},
+                {"Platform", noPlatform ? "—" : platform}
+        }));
+        page.add(status);
         ConsoleUi.gap(page, 12);
 
-        if (tabs.isEmpty()) {
-            page.add(ConsoleUi.emptyCard(
-                    "Monitoring tabs",
-                    "No monitoring tabs. Create a tab from Monitoring."));
-        } else {
-            JPanel tabsCard = ConsoleUi.card();
-            tabsCard.setLayout(new BoxLayout(tabsCard, BoxLayout.Y_AXIS));
-            tabsCard.add(ConsoleUi.title("Monitoring tabs"));
-            ConsoleUi.gap(tabsCard, 8);
-            for (String tab : tabs) {
-                JLabel row = ConsoleUi.body(tab);
-                row.setAlignmentX(Component.LEFT_ALIGNMENT);
-                tabsCard.add(row);
-                ConsoleUi.gap(tabsCard, 4);
-            }
-            page.add(tabsCard);
+        DefaultTableModel tabModel = ConsoleUi.emptyModel(
+                "Tab", "Monitoring", "Health", "Watch Status", "Last File", "Models", "OBS", "Updated");
+        for (String tab : tabs) {
+            tabModel.addRow(new Object[] {tab, "—", "—", "—", "—", "—", "—", "—"});
         }
+        page.add(ConsoleUi.tableCard(
+                "Monitoring Tabs Overview",
+                ConsoleUi.table(tabModel),
+                tabs.isEmpty() ? "No monitoring tabs. Create a tab from Monitoring." : ""));
+        ConsoleUi.gap(page, 8);
+        ConsoleUi.ConsoleButton export = ConsoleUi.button("Export Fleet Mission Report");
+        export.setEnabled(false);
+        page.add(ConsoleUi.row(export));
         ConsoleUi.gap(page, 12);
 
-        page.add(ConsoleUi.emptyCard("Pending retrain signals", "No retrain signals."));
-        ConsoleUi.gap(page, 16);
-
-        ConsoleUi.ConsoleButton export = ConsoleUi.button("Export fleet report");
-        export.setEnabled(!tabs.isEmpty());
-        page.add(ConsoleUi.row(export));
+        DefaultTableModel retrain = ConsoleUi.emptyModel(
+                "ID", "Tab", "Model", "Drift", "Features", "Reason", "Detected", "Action");
+        page.add(ConsoleUi.tableCard("Pending Retrain Signals", ConsoleUi.table(retrain), "No retrain signals."));
+        ConsoleUi.gap(page, 8);
+        ConsoleUi.ConsoleButton refresh = ConsoleUi.button("Refresh Retrain Signals");
+        refresh.setEnabled(false);
+        page.add(ConsoleUi.row(refresh));
         return wrap(page);
     }
 
@@ -151,17 +155,86 @@ final class ConsoleScreens {
             return error("Quick Actions", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.emptyCard("Tab configuration", "No configuration loaded."));
+        page.add(ConsoleUi.pageTitle("Quick Actions"));
+        ConsoleUi.gap(page, 6);
+        page.add(ConsoleUi.muted(tab + "  ·  " + platform));
+        ConsoleUi.gap(page, 16);
+
+        page.add(section("Tab Configuration", ConsoleUi.kv(new String[][] {
+                {"Tab", tab},
+                {"Subsystem", "—"},
+                {"Mission mode", "—"},
+                {"Schedule", "—"},
+                {"Input", "—"},
+                {"File type", "—"},
+                {"Dataset window", "—"},
+                {"Data source", "—"},
+                {"Models", "—"},
+                {"Platform", platform}
+        })));
         ConsoleUi.gap(page, 12);
-        page.add(ConsoleUi.emptyCard("Tab snapshot", "No runtime status."));
+
+        page.add(section("Tab Snapshot", ConsoleUi.kv(new String[][] {
+                {"Health", "—"},
+                {"Fusion score", "—"},
+                {"Last file", "—"},
+                {"Watch status", "—"},
+                {"OBS limits", "—"},
+                {"M-LLM logs", "—"}
+        })));
         ConsoleUi.gap(page, 12);
-        page.add(ConsoleUi.emptyCard(
-                "Monitoring controls",
-                "Start, stop, and edit become available after a tab exists."));
+        ConsoleUi.ConsoleButton export = ConsoleUi.button("Export Mission Report");
+        export.setEnabled(false);
+        page.add(ConsoleUi.row(export));
         ConsoleUi.gap(page, 12);
-        page.add(ConsoleUi.emptyCard("Health status", "No health data."));
+
+        JPanel controls = ConsoleUi.card();
+        controls.setLayout(new BoxLayout(controls, BoxLayout.Y_AXIS));
+        controls.add(ConsoleUi.title("Monitoring Controls"));
+        ConsoleUi.gap(controls, 8);
+        ConsoleUi.ConsoleButton start = ConsoleUi.primary("Start Monitoring");
+        ConsoleUi.ConsoleButton stop = ConsoleUi.button("Stop");
+        ConsoleUi.ConsoleButton edit = ConsoleUi.button("Edit Config");
+        ConsoleUi.ConsoleButton delete = ConsoleUi.danger("Delete Tab");
+        start.setEnabled(false);
+        stop.setEnabled(false);
+        edit.setEnabled(false);
+        delete.setEnabled(false);
+        controls.add(ConsoleUi.row(start, stop, edit, delete));
+        ConsoleUi.gap(controls, 8);
+        JComboBox<String> mode = ConsoleUi.combo("—");
+        mode.setEnabled(false);
+        controls.add(ConsoleUi.formRow("Mission mode", mode));
+        ConsoleUi.gap(controls, 6);
+        controls.add(ConsoleUi.muted("Status: —"));
+        page.add(controls);
         ConsoleUi.gap(page, 12);
-        page.add(ConsoleUi.emptyCard("Alert history", "No alerts."));
+
+        page.add(section("Monitoring Log", ConsoleUi.muted("No monitoring log.")));
+        ConsoleUi.gap(page, 12);
+
+        page.add(section("Health Status", ConsoleUi.kv(new String[][] {
+                {"State", "—"},
+                {"Why", "N/A"},
+                {"Fusion score", "N/A"},
+                {"Threshold", "N/A"},
+                {"Est. TTF", "N/A"},
+                {"Forecast (next score)", "N/A"}
+        })));
+        ConsoleUi.gap(page, 12);
+
+        page.add(section("Diagnostics", ConsoleUi.kv(new String[][] {
+                {"Concept drift", "N/A"},
+                {"Root cause (XAI)", "N/A"}
+        })));
+        ConsoleUi.gap(page, 12);
+
+        page.add(section("Health Trend", ConsoleUi.muted("No health trend yet.")));
+        ConsoleUi.gap(page, 12);
+
+        DefaultTableModel alerts = ConsoleUi.emptyModel(
+                "Time", "State", "Fusion", "Threshold", "Anomalies", "XAI");
+        page.add(ConsoleUi.tableCard("Alert History", ConsoleUi.table(alerts), "No alerts yet"));
         return wrap(page);
     }
 
@@ -174,17 +247,33 @@ final class ConsoleScreens {
         }
         JPanel page = ConsoleUi.stack();
         page.add(ConsoleUi.pageTitle("Model Development"));
+        ConsoleUi.gap(page, 6);
+        page.add(ConsoleUi.muted(tab + "  ·  " + platform));
         ConsoleUi.gap(page, 16);
-        page.add(ConsoleUi.emptyCard("Models", "No models added."));
+        ConsoleUi.ConsoleButton add = ConsoleUi.primary("+ Add Model");
+        add.setEnabled(false);
+        page.add(ConsoleUi.row(add));
         ConsoleUi.gap(page, 12);
-        page.add(ConsoleUi.emptyCard(
-                "Training",
-                "Train, save, and load stay unavailable until a model exists."));
-        ConsoleUi.gap(page, 16);
-        ConsoleUi.ConsoleButton add = ConsoleUi.primary("Add model");
-        ConsoleUi.ConsoleButton train = ConsoleUi.button("Train selected");
-        train.setEnabled(false);
-        page.add(ConsoleUi.row(add, train));
+        DefaultTableModel models = ConsoleUi.emptyModel("Model", "Status", "Parameters", "Select", "Remove");
+        page.add(ConsoleUi.tableCard("Models", ConsoleUi.table(models), "No models added."));
+        ConsoleUi.gap(page, 12);
+        ConsoleUi.ConsoleButton trainSelected = ConsoleUi.primary("Train Selected");
+        ConsoleUi.ConsoleButton trainAll = ConsoleUi.button("Train All");
+        ConsoleUi.ConsoleButton edit = ConsoleUi.button("Edit Params");
+        ConsoleUi.ConsoleButton save = ConsoleUi.button("Save");
+        ConsoleUi.ConsoleButton load = ConsoleUi.button("Load");
+        ConsoleUi.ConsoleButton trained = ConsoleUi.button("Trained Models");
+        ConsoleUi.ConsoleButton metrics = ConsoleUi.button("Metrics");
+        trainSelected.setEnabled(false);
+        trainAll.setEnabled(false);
+        edit.setEnabled(false);
+        save.setEnabled(false);
+        load.setEnabled(false);
+        trained.setEnabled(false);
+        metrics.setEnabled(false);
+        page.add(ConsoleUi.row(trainSelected, trainAll, edit, save, load, trained, metrics));
+        ConsoleUi.gap(page, 8);
+        page.add(ConsoleUi.muted("Selected: —"));
         return wrap(page);
     }
 
@@ -232,12 +321,21 @@ final class ConsoleScreens {
         clearAll.setEnabled(false);
         models.add(ConsoleUi.row(selectAll, clearAll));
         ConsoleUi.gap(models, 8);
-        JLabel none = ConsoleUi.muted("No models available");
-        none.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BrandTheme.BORDER),
-                new EmptyBorder(16, 12, 16, 12)));
-        none.setAlignmentX(Component.LEFT_ALIGNMENT);
-        models.add(none);
+        String[] catalog = {
+                "Isolation Forest",
+                "Local Outlier Factor",
+                "One-Class SVM",
+                "Random Forest",
+                "Incremental Isolation Forest",
+                "XGBoost",
+                "Autoencoder"
+        };
+        for (String name : catalog) {
+            javax.swing.JCheckBox box = ConsoleUi.check(name);
+            box.setEnabled(false);
+            box.setAlignmentX(Component.LEFT_ALIGNMENT);
+            models.add(box);
+        }
         ConsoleUi.gap(models, 8);
         models.add(ConsoleUi.muted("No models selected"));
         ConsoleUi.gap(models, 8);
@@ -683,13 +781,65 @@ final class ConsoleScreens {
         JPanel page = ConsoleUi.stack();
         page.add(ConsoleUi.pageTitle("Administration"));
         ConsoleUi.gap(page, 16);
-        page.add(ConsoleUi.emptyCard("User management", "No users loaded."));
+        DefaultTableModel users = ConsoleUi.emptyModel("#", "Username", "Role", "Email", "Actions");
+        page.add(ConsoleUi.tableCard("User Management", ConsoleUi.table(users), "No users loaded."));
+        ConsoleUi.gap(page, 8);
+        JPanel addForm = ConsoleUi.card();
+        addForm.setLayout(new BoxLayout(addForm, BoxLayout.Y_AXIS));
+        addForm.add(ConsoleUi.title("Add user"));
+        ConsoleUi.gap(addForm, 8);
+        addForm.add(ConsoleUi.formRow("Username", ConsoleUi.field("Username")));
+        ConsoleUi.gap(addForm, 6);
+        addForm.add(ConsoleUi.formRow("Password", ConsoleUi.password("Password")));
+        ConsoleUi.gap(addForm, 6);
+        addForm.add(ConsoleUi.formRow("Email", ConsoleUi.field("Email")));
+        ConsoleUi.gap(addForm, 6);
+        addForm.add(ConsoleUi.formRow("Role", ConsoleUi.combo("admin", "operator", "viewer")));
+        ConsoleUi.gap(addForm, 8);
+        ConsoleUi.ConsoleButton addUser = ConsoleUi.success("Add User");
+        addUser.setEnabled(false);
+        addForm.add(ConsoleUi.row(addUser));
+        ConsoleUi.gap(addForm, 6);
+        addForm.add(ConsoleUi.muted("User changes stay unavailable until the backend is connected."));
+        page.add(addForm);
         ConsoleUi.gap(page, 12);
-        page.add(ConsoleUi.emptyCard(
-                "Security settings",
-                "Auto-lock settings are unavailable until the backend is connected."));
+
+        JPanel security = ConsoleUi.card();
+        security.setLayout(new BoxLayout(security, BoxLayout.Y_AXIS));
+        security.add(ConsoleUi.title("Security Settings"));
+        ConsoleUi.gap(security, 8);
+        security.add(ConsoleUi.formRow("Set Auto-Lock", ConsoleUi.combo("5 minutes", "15 minutes", "30 minutes", "1 hour")));
+        ConsoleUi.gap(security, 8);
+        ConsoleUi.ConsoleButton applyLock = ConsoleUi.success("Apply Lock Timer Settings");
+        applyLock.setEnabled(false);
+        security.add(ConsoleUi.row(applyLock));
+        ConsoleUi.gap(security, 6);
+        security.add(ConsoleUi.muted("Auto-lock requires re-authentication after inactivity."));
+        page.add(security);
         ConsoleUi.gap(page, 12);
-        page.add(ConsoleUi.emptyCard("Email configuration", "SMTP settings are empty."));
+
+        JPanel email = ConsoleUi.card();
+        email.setLayout(new BoxLayout(email, BoxLayout.Y_AXIS));
+        email.add(ConsoleUi.title("Email Configuration"));
+        ConsoleUi.gap(email, 8);
+        email.add(ConsoleUi.formRow("SMTP Server", ConsoleUi.field("SMTP Server")));
+        ConsoleUi.gap(email, 6);
+        email.add(ConsoleUi.formRow("SMTP Port", ConsoleUi.field("SMTP Port")));
+        ConsoleUi.gap(email, 6);
+        email.add(ConsoleUi.formRow("Username", ConsoleUi.field("Username")));
+        ConsoleUi.gap(email, 6);
+        email.add(ConsoleUi.formRow("Password", ConsoleUi.password("Password")));
+        ConsoleUi.gap(email, 6);
+        email.add(ConsoleUi.formRow("From Email", ConsoleUi.field("From Email")));
+        ConsoleUi.gap(email, 8);
+        ConsoleUi.ConsoleButton testMail = ConsoleUi.button("Test Email Configuration");
+        ConsoleUi.ConsoleButton saveMail = ConsoleUi.success("Save Email Configuration");
+        testMail.setEnabled(false);
+        saveMail.setEnabled(false);
+        email.add(ConsoleUi.row(testMail, saveMail));
+        ConsoleUi.gap(email, 6);
+        email.add(ConsoleUi.muted("SMTP settings are empty. Alert email stays off until a backend is connected."));
+        page.add(email);
         return wrap(page);
     }
 
