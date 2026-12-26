@@ -65,9 +65,9 @@ java -jar dist/h-dimension.jar
 
 ## Using the console
 
-1. Start on **Fleet**. The empty cards show no mission, no status, no tabs, and no retrain signals.
-2. Click **Add mission** in the header, or **No mission selected. Add a mission to begin.**, and name the mission. After a mission exists, the header shows its name and a menu with **Add+**.
-3. Open **Monitoring**, then **New tab**, and name the tab. After it is created, Quick Actions, Model Development, Analysis / ML, Data Import, and Visualization become available.
+1. Start on **Fleet**. The empty cards show the welcome strip, Status and Last Update, Monitoring Tabs Overview, and Pending Retrain Signals.
+2. Click **Add mission** in the header and name the mission. After a mission exists, the header shows its name and a menu with **Add+**.
+3. Open **Monitoring**, then **New tab**. The Configure Monitoring Tab dialog covers data source, models, schedule, mission modes, and email alerts. After the tab is created, Quick Actions, Model Development, Analysis / ML, Data Import, and Visualization become available.
 4. Use the status-bar **UI state** control to preview Loading and Error. Those options are labeled UI states and do not fetch telemetry.
 
 `design-preview/` is a local HTML layout reference only. The desktop app does not load sample telemetry, names, alerts, or report rows from that preview.

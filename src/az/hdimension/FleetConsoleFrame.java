@@ -17,6 +17,7 @@ import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -44,6 +45,7 @@ final class FleetConsoleFrame extends JFrame {
     private String currentNav = "Fleet";
     private String currentPage = "Quick Actions";
     private String currentTab;
+    private boolean sidebarCollapsed;
     private ConsoleScreens.UiState uiState = ConsoleScreens.UiState.EMPTY;
 
     private final JPanel workspace = ConsoleUi.panel();
@@ -77,7 +79,7 @@ final class FleetConsoleFrame extends JFrame {
         workspace.setBorder(new EmptyBorder(18, 20, 18, 20));
         missionPane.setBackground(BrandTheme.CARD);
         missionPane.setBorder(BorderFactory.createLineBorder(BrandTheme.BORDER));
-        missionPane.setPreferredSize(new Dimension(220, 100));
+        missionPane.setPreferredSize(new Dimension(250, 100));
         missionPane.add(buildMissionHeader(), BorderLayout.NORTH);
         tabList.setOpaque(false);
         tabList.setLayout(new BoxLayout(tabList, BoxLayout.Y_AXIS));
@@ -85,6 +87,7 @@ final class FleetConsoleFrame extends JFrame {
         tabScroll.setBorder(null);
         tabScroll.getViewport().setBackground(BrandTheme.CARD);
         missionPane.add(tabScroll, BorderLayout.CENTER);
+        missionPane.add(buildMissionFooter(), BorderLayout.SOUTH);
         contentHost.setLayout(new BorderLayout());
         workspace.add(missionPane, BorderLayout.WEST);
         workspace.add(contentHost, BorderLayout.CENTER);
@@ -124,53 +127,82 @@ final class FleetConsoleFrame extends JFrame {
         bar.add(Box.createHorizontalGlue());
         JTextField search = ConsoleUi.field("Search missions or parameters");
         search.setColumns(18);
-        search.setText("Search missions or parameters");
-        search.setForeground(BrandTheme.FG_MUTED);
-        search.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-        search.addFocusListener(new java.awt.event.FocusAdapter() {
-            @Override
-            public void focusGained(java.awt.event.FocusEvent e) {
-                if ("Search missions or parameters".equals(search.getText())) {
-                    search.setText("");
-                    search.setForeground(BrandTheme.FG);
-                }
-            }
-
-            @Override
-            public void focusLost(java.awt.event.FocusEvent e) {
-                if (search.getText().isBlank()) {
-                    search.setText("Search missions or parameters");
-                    search.setForeground(BrandTheme.FG_MUTED);
-                }
-            }
-        });
+        search.setBorder(BorderFactory.createEmptyBorder(6, 4, 6, 10));
         JPanel searchWrap = new JPanel(new BorderLayout());
         searchWrap.setBackground(BrandTheme.INPUT);
         searchWrap.setBorder(BorderFactory.createLineBorder(BrandTheme.BORDER));
-        searchWrap.setPreferredSize(new Dimension(230, 34));
-        searchWrap.setMinimumSize(new Dimension(230, 34));
-        searchWrap.setMaximumSize(new Dimension(230, 34));
+        searchWrap.setPreferredSize(new Dimension(250, 34));
+        searchWrap.setMinimumSize(new Dimension(220, 34));
+        searchWrap.setMaximumSize(new Dimension(250, 34));
+        searchWrap.add(new SearchMark(), BorderLayout.WEST);
         searchWrap.add(search, BorderLayout.CENTER);
         bar.add(searchWrap);
         bar.add(Box.createHorizontalStrut(8));
-        ConsoleUi.ConsoleButton alerts = ConsoleUi.button("Alerts");
+        IconButton alerts = new IconButton(IconButton.Kind.BELL);
+        alerts.setToolTipText("Alerts");
         alerts.addActionListener(e -> showNotifications());
         bar.add(alerts);
         bar.add(Box.createHorizontalStrut(8));
-        ConsoleUi.ConsoleButton profile = ConsoleUi.button("OP");
-        profile.addActionListener(e -> showProfileMenu(profile));
+        ProfileAvatar profile = new ProfileAvatar();
+        profile.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                showProfileMenu(profile);
+            }
+        });
         bar.add(profile);
         return bar;
     }
 
     private JPanel buildMissionHeader() {
-        JPanel header = new JPanel(new BorderLayout());
+        JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setBackground(BrandTheme.CARD);
-        header.setBorder(new EmptyBorder(12, 12, 8, 12));
-        ConsoleUi.ConsoleButton neu = ConsoleUi.button("New tab");
+        header.setBorder(new EmptyBorder(10, 10, 8, 10));
+        IconButton toggle = new IconButton(IconButton.Kind.SIDEBAR);
+        toggle.setToolTipText("Hide monitoring tabs");
+        toggle.addActionListener(e -> toggleSidebar());
+        header.add(toggle, BorderLayout.WEST);
+        ConsoleUi.ConsoleButton neu = ConsoleUi.button("+  New tab");
         neu.addActionListener(e -> openNewTab());
         header.add(neu, BorderLayout.CENTER);
         return header;
+    }
+
+    private JPanel buildMissionFooter() {
+        JPanel footer = new JPanel();
+        footer.setOpaque(false);
+        footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
+        footer.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, BrandTheme.BORDER),
+                new EmptyBorder(10, 12, 12, 12)));
+        JLabel status = ConsoleUi.muted("Connection status    Down");
+        status.setAlignmentX(LEFT_ALIGNMENT);
+        JLabel packet = ConsoleUi.muted("Last packet · —");
+        packet.setAlignmentX(LEFT_ALIGNMENT);
+        footer.add(status);
+        footer.add(Box.createVerticalStrut(4));
+        footer.add(packet);
+        return footer;
+    }
+
+    private void toggleSidebar() {
+        sidebarCollapsed = !sidebarCollapsed;
+        missionPane.setPreferredSize(new Dimension(sidebarCollapsed ? 44 : 250, 100));
+        java.awt.Component header = ((BorderLayout) missionPane.getLayout()).getLayoutComponent(BorderLayout.NORTH);
+        java.awt.Component tabs = ((BorderLayout) missionPane.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+        java.awt.Component footer = ((BorderLayout) missionPane.getLayout()).getLayoutComponent(BorderLayout.SOUTH);
+        if (tabs != null) {
+            tabs.setVisible(!sidebarCollapsed);
+        }
+        if (footer != null) {
+            footer.setVisible(!sidebarCollapsed);
+        }
+        if (header instanceof JPanel panel && panel.getComponentCount() > 1) {
+            panel.getComponent(1).setVisible(!sidebarCollapsed);
+        }
+        missionPane.revalidate();
+        missionPane.repaint();
+        workspace.revalidate();
     }
 
     private JPanel buildStatusBar() {
@@ -185,6 +217,11 @@ final class FleetConsoleFrame extends JFrame {
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         right.setOpaque(false);
+        right.add(ConsoleUi.muted("CPU  —"));
+        right.add(ConsoleUi.muted("Mem  —"));
+        right.add(ConsoleUi.muted("GPU  —"));
+        right.add(ConsoleUi.muted("Disk  —"));
+        right.add(ConsoleUi.muted("|"));
         right.add(ConsoleUi.muted("UI state"));
         uiStateSelect.setPreferredSize(new Dimension(110, 26));
         uiStateSelect.setMinimumSize(new Dimension(110, 26));
@@ -289,11 +326,11 @@ final class FleetConsoleFrame extends JFrame {
         }
         if (selected) {
             for (String page : PAGES) {
-                JLabel pageLabel = new JLabel(page);
+                JLabel pageLabel = new JLabel(pageIcon(page) + "   " + page);
                 boolean active = page.equals(currentPage);
                 pageLabel.setFont(active ? BrandTheme.medium(12f) : BrandTheme.regular(12f));
                 pageLabel.setForeground(active ? BrandTheme.FG : BrandTheme.FG_MUTED);
-                pageLabel.setBorder(new EmptyBorder(6, 12, 6, 12));
+                pageLabel.setBorder(new EmptyBorder(6, 18, 6, 12));
                 pageLabel.setAlignmentX(LEFT_ALIGNMENT);
                 pageLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                 pageLabel.addMouseListener(new MouseAdapter() {
@@ -308,6 +345,16 @@ final class FleetConsoleFrame extends JFrame {
             }
         }
         return block;
+    }
+
+    private static String pageIcon(String page) {
+        return switch (page) {
+            case "Quick Actions" -> "▸";
+            case "Model Development" -> "▣";
+            case "Analysis / ML" -> "▤";
+            case "Data Import" -> "↧";
+            default -> "▦";
+        };
     }
 
     private void openNewTab() {
@@ -395,7 +442,7 @@ final class FleetConsoleFrame extends JFrame {
         menu.show(getContentPane(), getWidth() - 380, 64);
     }
 
-    private void showProfileMenu(ConsoleUi.ConsoleButton anchor) {
+    private void showProfileMenu(java.awt.Component anchor) {
         JPopupMenu menu = new JPopupMenu();
         menu.setBackground(BrandTheme.CARD);
         menu.add("Missions").addActionListener(e -> showMissionMenu());
@@ -413,7 +460,7 @@ final class FleetConsoleFrame extends JFrame {
     }
 
     private void updateStatus() {
-        statusLeft.setText("Disconnected  ·  Backend not connected");
+        statusLeft.setText("Disconnected   |   SDA v4.0   |   Host · local");
     }
 
     private final class MissionSwitcher extends JPanel {
@@ -512,6 +559,109 @@ final class FleetConsoleFrame extends JFrame {
                 g.setColor(BrandTheme.PRIMARY);
                 g.fillRect(8, getHeight() - 3, getWidth() - 16, 2);
             }
+        }
+    }
+
+    private static final class SearchMark extends JPanel {
+        SearchMark() {
+            setOpaque(false);
+            setPreferredSize(new Dimension(28, 32));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(BrandTheme.FG_MUTED);
+            g2.drawOval(8, 9, 10, 10);
+            g2.drawLine(17, 18, 22, 23);
+            g2.dispose();
+        }
+    }
+
+    private static final class IconButton extends JButton {
+        enum Kind { BELL, SIDEBAR }
+
+        private final Kind kind;
+        private boolean hover;
+
+        IconButton(Kind kind) {
+            this.kind = kind;
+            setFocusPainted(false);
+            setBorderPainted(false);
+            setContentAreaFilled(false);
+            setOpaque(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setPreferredSize(new Dimension(34, 34));
+            setMinimumSize(new Dimension(34, 34));
+            setMaximumSize(new Dimension(34, 34));
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hover = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hover = false;
+                    repaint();
+                }
+            });
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            if (hover) {
+                g2.setColor(BrandTheme.HOVER);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+            }
+            g2.setColor(BrandTheme.FG_MUTED);
+            if (kind == Kind.BELL) {
+                g2.drawArc(10, 8, 14, 14, 0, 180);
+                g2.drawLine(10, 15, 10, 22);
+                g2.drawLine(24, 15, 24, 22);
+                g2.drawLine(9, 22, 25, 22);
+                g2.drawArc(14, 23, 6, 5, 180, 180);
+            } else {
+                g2.drawLine(9, 11, 25, 11);
+                g2.drawLine(9, 17, 20, 17);
+                g2.drawLine(9, 23, 25, 23);
+                g2.drawLine(22, 14, 26, 17);
+                g2.drawLine(26, 17, 22, 20);
+            }
+            g2.dispose();
+        }
+    }
+
+    private static final class ProfileAvatar extends JPanel {
+        ProfileAvatar() {
+            setOpaque(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setPreferredSize(new Dimension(32, 32));
+            setMinimumSize(new Dimension(32, 32));
+            setMaximumSize(new Dimension(32, 32));
+            setToolTipText("Operator profile");
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(BrandTheme.SECONDARY);
+            g2.fillOval(0, 0, 31, 31);
+            g2.setColor(BrandTheme.BORDER);
+            g2.drawOval(0, 0, 31, 31);
+            g2.setColor(BrandTheme.FG);
+            g2.setFont(BrandTheme.medium(11f));
+            var metrics = g2.getFontMetrics();
+            String text = "OP";
+            int x = (32 - metrics.stringWidth(text)) / 2;
+            int y = (32 + metrics.getAscent() - metrics.getDescent()) / 2;
+            g2.drawString(text, x, y);
+            g2.dispose();
         }
     }
 }

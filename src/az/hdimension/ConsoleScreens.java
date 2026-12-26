@@ -65,34 +65,30 @@ final class ConsoleScreens {
             return error("Fleet", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Fleet"));
-        ConsoleUi.gap(page, 6);
         boolean noMission = mission == null || mission.isBlank() || "No mission".equals(mission);
-        JLabel subtitle = ConsoleUi.muted(noMission
-                ? "No mission selected. Add a mission to begin."
+
+        JPanel welcome = ConsoleUi.card();
+        welcome.setLayout(new BorderLayout());
+        JLabel welcomeText = ConsoleUi.body(noMission
+                ? "No operator session is loaded."
                 : "Mission · " + mission);
-        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         if (noMission && addMission != null) {
-            subtitle.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-            subtitle.addMouseListener(new java.awt.event.MouseAdapter() {
+            welcomeText.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            welcomeText.addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
                 public void mouseClicked(java.awt.event.MouseEvent e) {
                     addMission.run();
                 }
             });
         }
-        page.add(subtitle);
-        ConsoleUi.gap(page, 16);
+        welcome.add(welcomeText, BorderLayout.WEST);
+        page.add(welcome);
+        ConsoleUi.gap(page, 12);
 
         JPanel status = ConsoleUi.card();
-        status.setLayout(new BoxLayout(status, BoxLayout.Y_AXIS));
-        status.add(ConsoleUi.title("System status"));
-        ConsoleUi.gap(status, 8);
-        status.add(ConsoleUi.kv(new String[][] {
-                {"Status", "—"},
-                {"Last update", "—"},
-                {"Mission", noMission ? "—" : mission}
-        }));
+        status.setLayout(new GridLayout(1, 2, 24, 0));
+        status.add(statusBlock("Status", "—"));
+        status.add(statusBlock("Last Update", "—"));
         page.add(status);
         ConsoleUi.gap(page, 12);
 
@@ -101,23 +97,48 @@ final class ConsoleScreens {
         for (String tab : tabs) {
             tabModel.addRow(new Object[] {tab, "—", "—", "—", "—", "—", "—", "—"});
         }
-        page.add(ConsoleUi.tableCard(
-                "Monitoring Tabs Overview",
-                ConsoleUi.table(tabModel),
-                tabs.isEmpty() ? "No monitoring tabs. Create a tab from Monitoring." : ""));
-        ConsoleUi.gap(page, 8);
+        JPanel overview = ConsoleUi.card();
+        overview.setLayout(new BorderLayout(0, 10));
+        overview.add(headingWithNote("Monitoring Tabs Overview", "(fleet status & snapshots)"), BorderLayout.NORTH);
+        JPanel overviewBody = new JPanel(new BorderLayout());
+        overviewBody.setOpaque(false);
+        overviewBody.add(ConsoleUi.scroll(ConsoleUi.table(tabModel)), BorderLayout.CENTER);
+        if (tabs.isEmpty()) {
+            JLabel empty = ConsoleUi.muted("No monitoring tabs. Create a tab from Monitoring.");
+            empty.setHorizontalAlignment(SwingConstants.CENTER);
+            empty.setBorder(new EmptyBorder(16, 8, 8, 8));
+            overviewBody.add(empty, BorderLayout.SOUTH);
+        }
+        overview.add(overviewBody, BorderLayout.CENTER);
         ConsoleUi.ConsoleButton export = ConsoleUi.button("Export Fleet Mission Report");
         export.setEnabled(false);
-        page.add(ConsoleUi.row(export));
+        overview.add(ConsoleUi.row(export), BorderLayout.SOUTH);
+        page.add(overview);
         ConsoleUi.gap(page, 12);
 
         DefaultTableModel retrain = ConsoleUi.emptyModel(
                 "ID", "Tab", "Model", "Drift", "Features", "Reason", "Detected", "Action");
-        page.add(ConsoleUi.tableCard("Pending Retrain Signals", ConsoleUi.table(retrain), "No retrain signals."));
-        ConsoleUi.gap(page, 8);
+        JPanel retrainCard = ConsoleUi.card();
+        retrainCard.setLayout(new BorderLayout(0, 10));
+        JPanel retrainHead = new JPanel();
+        retrainHead.setOpaque(false);
+        retrainHead.setLayout(new BoxLayout(retrainHead, BoxLayout.Y_AXIS));
+        retrainHead.add(ConsoleUi.title("Pending Retrain Signals"));
+        retrainHead.add(Box.createVerticalStrut(4));
+        retrainHead.add(ConsoleUi.muted("No models pending retrain."));
+        retrainCard.add(retrainHead, BorderLayout.NORTH);
+        JPanel retrainBody = new JPanel(new BorderLayout());
+        retrainBody.setOpaque(false);
+        retrainBody.add(ConsoleUi.scroll(ConsoleUi.table(retrain)), BorderLayout.CENTER);
+        JLabel noRetrain = ConsoleUi.muted("No retrain signals.");
+        noRetrain.setHorizontalAlignment(SwingConstants.CENTER);
+        noRetrain.setBorder(new EmptyBorder(16, 8, 8, 8));
+        retrainBody.add(noRetrain, BorderLayout.SOUTH);
+        retrainCard.add(retrainBody, BorderLayout.CENTER);
         ConsoleUi.ConsoleButton refresh = ConsoleUi.button("Refresh Retrain Signals");
         refresh.setEnabled(false);
-        page.add(ConsoleUi.row(refresh));
+        retrainCard.add(ConsoleUi.row(refresh), BorderLayout.SOUTH);
+        page.add(retrainCard);
         return wrap(page);
     }
 
@@ -129,18 +150,51 @@ final class ConsoleScreens {
             return error("Monitoring", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Monitoring"));
-        ConsoleUi.gap(page, 6);
-        page.add(ConsoleUi.muted("No monitoring tab selected. Create a tab to begin."));
-        ConsoleUi.gap(page, 16);
-        page.add(ConsoleUi.emptyCard(
-                "Quick Actions",
-                "Tab configuration, snapshot, controls, health, and alerts appear after a tab exists."));
+        JPanel meta = ConsoleUi.card();
+        meta.setLayout(new BorderLayout());
+        meta.add(ConsoleUi.muted("Monitoring inactive"), BorderLayout.WEST);
+        ConsoleUi.ConsoleButton range15 = ConsoleUi.button("15 min");
+        ConsoleUi.ConsoleButton range1h = ConsoleUi.button("1 hour");
+        ConsoleUi.ConsoleButton range6h = ConsoleUi.button("6 hours");
+        ConsoleUi.ConsoleButton pause = ConsoleUi.button("Pause");
+        range15.setEnabled(false);
+        range1h.setEnabled(false);
+        range6h.setEnabled(false);
+        pause.setEnabled(false);
+        meta.add(ConsoleUi.row(range15, range1h, range6h, ConsoleUi.muted("UTC"), pause), BorderLayout.EAST);
+        page.add(meta);
         ConsoleUi.gap(page, 12);
-        page.add(ConsoleUi.emptyCard(
-                "Monitoring pages",
-                "Model Development, Analysis / ML, Data Import, and Visualization stay empty until a tab exists."));
-        ConsoleUi.gap(page, 16);
+
+        JPanel metrics = new JPanel(new GridLayout(1, 3, 12, 0));
+        metrics.setOpaque(false);
+        metrics.setAlignmentX(Component.LEFT_ALIGNMENT);
+        metrics.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
+        metrics.add(metricCard("Battery voltage", "—", "No baseline"));
+        metrics.add(metricCard("Solar array current", "—", "No expected range"));
+        metrics.add(metricCard("Battery temperature", "—", "No limit status"));
+        page.add(metrics);
+        ConsoleUi.gap(page, 12);
+        page.add(emptyChart("Battery voltage", "/ V"));
+        ConsoleUi.gap(page, 12);
+        page.add(emptyChart("Solar array current", "/ A"));
+        ConsoleUi.gap(page, 12);
+
+        JPanel timeline = ConsoleUi.card();
+        timeline.setLayout(new BorderLayout(0, 10));
+        JPanel timelineHead = new JPanel(new BorderLayout());
+        timelineHead.setOpaque(false);
+        timelineHead.add(ConsoleUi.title("Event timeline"), BorderLayout.WEST);
+        timelineHead.add(ConsoleUi.muted("No events"), BorderLayout.EAST);
+        timeline.add(timelineHead, BorderLayout.NORTH);
+        DefaultTableModel events = ConsoleUi.emptyModel("Time (UTC)", "Event", "Severity", "Review");
+        timeline.add(ConsoleUi.scroll(ConsoleUi.table(events)), BorderLayout.CENTER);
+        JLabel noEvents = ConsoleUi.muted("No events in this window.");
+        noEvents.setHorizontalAlignment(SwingConstants.CENTER);
+        timeline.add(noEvents, BorderLayout.SOUTH);
+        page.add(timeline);
+        ConsoleUi.gap(page, 12);
+        page.add(ConsoleUi.muted("No monitoring tab selected. Create a tab to begin."));
+        ConsoleUi.gap(page, 8);
         ConsoleUi.ConsoleButton create = ConsoleUi.primary("New tab");
         create.addActionListener(e -> newTab.run());
         page.add(ConsoleUi.row(create));
@@ -174,7 +228,7 @@ final class ConsoleScreens {
         })));
         ConsoleUi.gap(page, 12);
 
-        page.add(section("Tab Snapshot", ConsoleUi.kv(new String[][] {
+        page.add(section(headingWithNote("Tab Snapshot", "(runtime status)"), ConsoleUi.kv(new String[][] {
                 {"Health", "—"},
                 {"Fusion score", "—"},
                 {"Last file", "—"},
@@ -200,17 +254,20 @@ final class ConsoleScreens {
         stop.setEnabled(false);
         edit.setEnabled(false);
         delete.setEnabled(false);
-        controls.add(ConsoleUi.row(start, stop, edit, delete));
+        JPanel controlRow = new JPanel(new BorderLayout());
+        controlRow.setOpaque(false);
+        controlRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        controlRow.add(ConsoleUi.row(start, stop, edit), BorderLayout.WEST);
+        controlRow.add(delete, BorderLayout.EAST);
+        controls.add(controlRow);
         ConsoleUi.gap(controls, 8);
-        JComboBox<String> mode = ConsoleUi.combo("—");
+        JComboBox<String> mode = ConsoleUi.combo("nominal", "safe", "critical");
         mode.setEnabled(false);
-        controls.add(ConsoleUi.formRow("Mission mode", mode));
-        ConsoleUi.gap(controls, 6);
-        controls.add(ConsoleUi.muted("Status: —"));
+        controls.add(ConsoleUi.row(ConsoleUi.muted("Mission mode"), mode, ConsoleUi.muted("Status: —")));
         page.add(controls);
         ConsoleUi.gap(page, 12);
 
-        page.add(section("Monitoring Log", ConsoleUi.muted("No monitoring log.")));
+        page.add(section("Monitoring Log", ConsoleUi.console("No monitoring log.")));
         ConsoleUi.gap(page, 12);
 
         page.add(section("Health Status", ConsoleUi.kv(new String[][] {
@@ -229,7 +286,14 @@ final class ConsoleScreens {
         })));
         ConsoleUi.gap(page, 12);
 
-        page.add(section("Health Trend", ConsoleUi.muted("No health trend yet.")));
+        JPanel trend = ConsoleUi.card();
+        trend.setLayout(new BorderLayout());
+        trend.add(ConsoleUi.title("Health Trend"), BorderLayout.NORTH);
+        JLabel trendEmpty = ConsoleUi.muted("No health trend yet — start monitoring to populate");
+        trendEmpty.setHorizontalAlignment(SwingConstants.CENTER);
+        trendEmpty.setBorder(new EmptyBorder(48, 8, 48, 8));
+        trend.add(trendEmpty, BorderLayout.CENTER);
+        page.add(trend);
         ConsoleUi.gap(page, 12);
 
         DefaultTableModel alerts = ConsoleUi.emptyModel(
@@ -296,10 +360,9 @@ final class ConsoleScreens {
         ConsoleUi.gap(monitor, 8);
         JTextField folder = ConsoleUi.field("No folder selected");
         folder.setEditable(false);
-        folder.setText("");
         ConsoleUi.ConsoleButton browse = ConsoleUi.button("Select Monitoring Folder...");
         browse.setEnabled(false);
-        monitor.add(ConsoleUi.row(folder, browse));
+        monitor.add(ConsoleUi.formRow("Monitor Folder", ConsoleUi.row(folder, browse)));
         ConsoleUi.gap(monitor, 8);
         monitor.add(ConsoleUi.row(
                 ConsoleUi.check("Enable Auto Loading"),
@@ -326,7 +389,7 @@ final class ConsoleScreens {
                 "Local Outlier Factor",
                 "One-Class SVM",
                 "Random Forest",
-                "Incremental Isolation Forest",
+                "Incremental Isolation Forest (uses Isolation Forest)",
                 "XGBoost",
                 "Autoencoder"
         };
@@ -342,6 +405,7 @@ final class ConsoleScreens {
         ConsoleUi.ConsoleButton configure = ConsoleUi.button("Configure Parameters");
         configure.setEnabled(false);
         configure.setAlignmentX(Component.LEFT_ALIGNMENT);
+        configure.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
         models.add(configure);
         ConsoleUi.gap(models, 8);
         ConsoleUi.ConsoleButton train = ConsoleUi.primary("Train");
@@ -391,7 +455,7 @@ final class ConsoleScreens {
         JPanel training = ConsoleUi.card();
         training.setLayout(new BorderLayout(0, 8));
         training.add(ConsoleUi.title("Training Console"), BorderLayout.NORTH);
-        training.add(ConsoleUi.console("Training output appears here."), BorderLayout.CENTER);
+        training.add(ConsoleUi.console("Keras/training output appears here.."), BorderLayout.CENTER);
         JPanel south = new JPanel();
         south.setOpaque(false);
         south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
@@ -447,6 +511,7 @@ final class ConsoleScreens {
         ConsoleUi.ConsoleButton load = ConsoleUi.primary("Load Data");
         load.setEnabled(false);
         load.setAlignmentX(Component.LEFT_ALIGNMENT);
+        load.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
         source.add(load);
         browse.addActionListener(e -> {
             javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
@@ -468,7 +533,7 @@ final class ConsoleScreens {
         logs.setLayout(new BoxLayout(logs, BoxLayout.Y_AXIS));
         logs.add(ConsoleUi.title("Mission / Event Logs"));
         ConsoleUi.gap(logs, 6);
-        JLabel note = ConsoleUi.muted("Optional .log / .txt event messages. Analysis stays unavailable until a backend is connected.");
+        JLabel note = ConsoleUi.muted("Optional .log / .txt event messages (GMSEC-style). Analysis stays unavailable until a backend is connected.");
         note.setAlignmentX(Component.LEFT_ALIGNMENT);
         logs.add(note);
         ConsoleUi.gap(logs, 8);
@@ -512,6 +577,7 @@ final class ConsoleScreens {
         ConsoleUi.ConsoleButton preprocess = ConsoleUi.button("Preprocess Data");
         preprocess.setEnabled(false);
         preprocess.setAlignmentX(Component.LEFT_ALIGNMENT);
+        preprocess.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
         prep.add(preprocess);
         page.add(prep);
         ConsoleUi.gap(page, 12);
@@ -557,8 +623,10 @@ final class ConsoleScreens {
         generate.setEnabled(false);
         clear.setEnabled(false);
         export.setEnabled(false);
+        javax.swing.JCheckBox highlight = ConsoleUi.check("Highlight Anomalies");
+        highlight.setSelected(true);
         viz.add(ConsoleUi.row(
-                ConsoleUi.check("Highlight Anomalies"),
+                highlight,
                 ConsoleUi.check("Smooth Lines"),
                 Box.createHorizontalGlue(),
                 generate, clear, export));
@@ -583,6 +651,18 @@ final class ConsoleScreens {
         JPanel canvas = ConsoleUi.card();
         canvas.setLayout(new BorderLayout(0, 8));
         canvas.add(ConsoleUi.title("Visualization"), BorderLayout.NORTH);
+        JPanel plotWrap = new JPanel(new BorderLayout());
+        plotWrap.setOpaque(false);
+        JPanel toolbar = ConsoleUi.row(
+                disabledTool("Home"),
+                disabledTool("Back"),
+                disabledTool("Forward"),
+                disabledTool("Pan"),
+                disabledTool("Zoom"),
+                disabledTool("Configure"),
+                disabledTool("Save"),
+                ConsoleUi.muted("(t, V) = —"));
+        plotWrap.add(toolbar, BorderLayout.NORTH);
         JPanel plot = new JPanel(new BorderLayout());
         plot.setBackground(BrandTheme.CARD_ALT);
         plot.setBorder(BorderFactory.createLineBorder(BrandTheme.BORDER));
@@ -590,7 +670,8 @@ final class ConsoleScreens {
         JLabel plotEmpty = ConsoleUi.muted("No plot generated");
         plotEmpty.setHorizontalAlignment(SwingConstants.CENTER);
         plot.add(plotEmpty, BorderLayout.CENTER);
-        canvas.add(plot, BorderLayout.CENTER);
+        plotWrap.add(plot, BorderLayout.CENTER);
+        canvas.add(plotWrap, BorderLayout.CENTER);
         page.add(canvas);
         ConsoleUi.gap(page, 12);
 
@@ -659,8 +740,8 @@ final class ConsoleScreens {
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, BrandTheme.BORDER),
                 new EmptyBorder(10, 16, 10, 16)));
-        header.add(ConsoleUi.body("SatOps Agent"), BorderLayout.WEST);
-        header.add(ConsoleUi.muted("Backend not connected"), BorderLayout.EAST);
+        header.add(ConsoleUi.body("SatOps Agent   ·   —"), BorderLayout.WEST);
+        header.add(ConsoleUi.muted("last update  —"), BorderLayout.EAST);
         main.add(header, BorderLayout.NORTH);
 
         JPanel chat = ConsoleUi.emptyState(
@@ -673,6 +754,8 @@ final class ConsoleScreens {
         composeWrap.setBorder(new EmptyBorder(12, 16, 12, 16));
         JPanel compose = new JPanel(new BorderLayout(8, 0));
         compose.setOpaque(false);
+        ConsoleUi.ConsoleButton attach = ConsoleUi.button("+");
+        attach.setEnabled(false);
         JTextField ask = ConsoleUi.field("Ask about your fleet...");
         ConsoleUi.ConsoleButton send = ConsoleUi.primary("Ask");
         send.setEnabled(false);
@@ -682,6 +765,7 @@ final class ConsoleScreens {
                 "AI SatOps is a frontend shell. No agent backend is connected.",
                 "H DIMENSION",
                 javax.swing.JOptionPane.INFORMATION_MESSAGE));
+        compose.add(attach, BorderLayout.WEST);
         compose.add(ask, BorderLayout.CENTER);
         compose.add(send, BorderLayout.EAST);
         composeWrap.add(compose, BorderLayout.NORTH);
@@ -736,8 +820,20 @@ final class ConsoleScreens {
         ConsoleUi.ConsoleButton sort = ConsoleUi.button("Sort");
         ConsoleUi.ConsoleButton refresh = ConsoleUi.button("Refresh");
         ConsoleUi.ConsoleButton open = ConsoleUi.button("Open folder");
-        sort.setEnabled(false);
         open.setEnabled(false);
+        sort.addActionListener(e -> {
+            javax.swing.JPopupMenu menu = new javax.swing.JPopupMenu();
+            menu.setBackground(BrandTheme.CARD);
+            menu.add("Newest first");
+            menu.add("Oldest first");
+            menu.addSeparator();
+            menu.add("Largest first");
+            menu.add("Smallest first");
+            menu.addSeparator();
+            menu.add("Criticals on top");
+            menu.add("Criticals at bottom");
+            menu.show(sort, 0, sort.getHeight());
+        });
         toolbar.add(ConsoleUi.row(search, sort, refresh, open), BorderLayout.EAST);
         page.add(toolbar);
         ConsoleUi.gap(page, 12);
@@ -779,58 +875,65 @@ final class ConsoleScreens {
             return error("Administration", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Administration"));
-        ConsoleUi.gap(page, 16);
         DefaultTableModel users = ConsoleUi.emptyModel("#", "Username", "Role", "Email", "Actions");
-        page.add(ConsoleUi.tableCard("User Management", ConsoleUi.table(users), "No users loaded."));
-        ConsoleUi.gap(page, 8);
-        JPanel addForm = ConsoleUi.card();
-        addForm.setLayout(new BoxLayout(addForm, BoxLayout.Y_AXIS));
-        addForm.add(ConsoleUi.title("Add user"));
-        ConsoleUi.gap(addForm, 8);
-        addForm.add(ConsoleUi.formRow("Username", ConsoleUi.field("Username")));
-        ConsoleUi.gap(addForm, 6);
-        addForm.add(ConsoleUi.formRow("Password", ConsoleUi.password("Password")));
-        ConsoleUi.gap(addForm, 6);
-        addForm.add(ConsoleUi.formRow("Email", ConsoleUi.field("Email")));
-        ConsoleUi.gap(addForm, 6);
-        addForm.add(ConsoleUi.formRow("Role", ConsoleUi.combo("admin", "operator", "viewer")));
-        ConsoleUi.gap(addForm, 8);
+        JPanel userCard = ConsoleUi.card();
+        userCard.setLayout(new BorderLayout(0, 10));
+        userCard.add(ConsoleUi.title("User Management"), BorderLayout.NORTH);
+        JPanel userBody = new JPanel(new BorderLayout());
+        userBody.setOpaque(false);
+        userBody.add(ConsoleUi.scroll(ConsoleUi.table(users)), BorderLayout.CENTER);
+        JLabel noUsers = ConsoleUi.muted("No users loaded.");
+        noUsers.setHorizontalAlignment(SwingConstants.CENTER);
+        noUsers.setBorder(new EmptyBorder(12, 8, 8, 8));
+        userBody.add(noUsers, BorderLayout.SOUTH);
+        userCard.add(userBody, BorderLayout.CENTER);
         ConsoleUi.ConsoleButton addUser = ConsoleUi.success("Add User");
         addUser.setEnabled(false);
-        addForm.add(ConsoleUi.row(addUser));
-        ConsoleUi.gap(addForm, 6);
-        addForm.add(ConsoleUi.muted("User changes stay unavailable until the backend is connected."));
-        page.add(addForm);
+        userCard.add(ConsoleUi.row(
+                ConsoleUi.field("Username"),
+                ConsoleUi.password("Password"),
+                ConsoleUi.field("Email"),
+                ConsoleUi.combo("admin", "operator", "viewer"),
+                addUser), BorderLayout.SOUTH);
+        page.add(userCard);
         ConsoleUi.gap(page, 12);
 
         JPanel security = ConsoleUi.card();
         security.setLayout(new BoxLayout(security, BoxLayout.Y_AXIS));
         security.add(ConsoleUi.title("Security Settings"));
         ConsoleUi.gap(security, 8);
-        security.add(ConsoleUi.formRow("Set Auto-Lock", ConsoleUi.combo("5 minutes", "15 minutes", "30 minutes", "1 hour")));
-        ConsoleUi.gap(security, 8);
+        JComboBox<String> lock = ConsoleUi.combo("5 minutes", "15 minutes", "30 minutes", "1 hour");
+        lock.setSelectedItem("15 minutes");
         ConsoleUi.ConsoleButton applyLock = ConsoleUi.success("Apply Lock Timer Settings");
         applyLock.setEnabled(false);
-        security.add(ConsoleUi.row(applyLock));
-        ConsoleUi.gap(security, 6);
-        security.add(ConsoleUi.muted("Auto-lock requires re-authentication after inactivity."));
+        JPanel lockRow = new JPanel(new BorderLayout());
+        lockRow.setOpaque(false);
+        lockRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lockRow.add(ConsoleUi.row(ConsoleUi.muted("Set Auto-Lock"), lock), BorderLayout.WEST);
+        lockRow.add(applyLock, BorderLayout.EAST);
+        security.add(lockRow);
+        ConsoleUi.gap(security, 8);
+        security.add(ConsoleUi.muted("Note: The auto-lock timer protects your data by requiring re-authentication after inactivity."));
         page.add(security);
         ConsoleUi.gap(page, 12);
 
         JPanel email = ConsoleUi.card();
         email.setLayout(new BoxLayout(email, BoxLayout.Y_AXIS));
-        email.add(ConsoleUi.title("Email Configuration"));
+        email.add(headingWithNote("Email Configuration", "(for Alert Notifications)"));
         ConsoleUi.gap(email, 8);
-        email.add(ConsoleUi.formRow("SMTP Server", ConsoleUi.field("SMTP Server")));
-        ConsoleUi.gap(email, 6);
-        email.add(ConsoleUi.formRow("SMTP Port", ConsoleUi.field("SMTP Port")));
-        ConsoleUi.gap(email, 6);
-        email.add(ConsoleUi.formRow("Username", ConsoleUi.field("Username")));
-        ConsoleUi.gap(email, 6);
-        email.add(ConsoleUi.formRow("Password", ConsoleUi.password("Password")));
-        ConsoleUi.gap(email, 6);
-        email.add(ConsoleUi.formRow("From Email", ConsoleUi.field("From Email")));
+        JPanel emailGrid = new JPanel(new GridLayout(2, 2, 10, 8));
+        emailGrid.setOpaque(false);
+        emailGrid.setAlignmentX(Component.LEFT_ALIGNMENT);
+        emailGrid.add(ConsoleUi.field("SMTP Server"));
+        emailGrid.add(ConsoleUi.field("SMTP Port"));
+        emailGrid.add(ConsoleUi.field("Username"));
+        emailGrid.add(ConsoleUi.password("Password"));
+        email.add(emailGrid);
+        ConsoleUi.gap(email, 8);
+        JTextField from = ConsoleUi.field("From Email");
+        from.setAlignmentX(Component.LEFT_ALIGNMENT);
+        from.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        email.add(from);
         ConsoleUi.gap(email, 8);
         ConsoleUi.ConsoleButton testMail = ConsoleUi.button("Test Email Configuration");
         ConsoleUi.ConsoleButton saveMail = ConsoleUi.success("Save Email Configuration");
@@ -838,7 +941,7 @@ final class ConsoleScreens {
         saveMail.setEnabled(false);
         email.add(ConsoleUi.row(testMail, saveMail));
         ConsoleUi.gap(email, 6);
-        email.add(ConsoleUi.muted("SMTP settings are empty. Alert email stays off until a backend is connected."));
+        email.add(ConsoleUi.muted("Note: Email alerts will be sent from custom monitoring tabs when enabled. Configure SMTP settings here."));
         page.add(email);
         return wrap(page);
     }
@@ -862,10 +965,68 @@ final class ConsoleScreens {
     }
 
     private static JPanel section(String heading, Component body) {
+        return section(ConsoleUi.title(heading), body);
+    }
+
+    private static JPanel section(Component heading, Component body) {
         JPanel card = ConsoleUi.card();
         card.setLayout(new BorderLayout(0, 10));
-        card.add(ConsoleUi.title(heading), BorderLayout.NORTH);
+        card.add(heading, BorderLayout.NORTH);
         card.add(body, BorderLayout.CENTER);
+        return card;
+    }
+
+    private static JPanel headingWithNote(String heading, String note) {
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        row.setOpaque(false);
+        row.add(ConsoleUi.title(heading));
+        row.add(ConsoleUi.muted(note));
+        return row;
+    }
+
+    private static JPanel statusBlock(String label, String value) {
+        JPanel block = new JPanel();
+        block.setOpaque(false);
+        block.setLayout(new BoxLayout(block, BoxLayout.Y_AXIS));
+        block.add(ConsoleUi.muted(label));
+        block.add(Box.createVerticalStrut(4));
+        JLabel strong = new JLabel(value);
+        strong.setFont(BrandTheme.semiBold(16f));
+        strong.setForeground(BrandTheme.FG_MUTED);
+        block.add(strong);
+        return block;
+    }
+
+    private static JPanel metricCard(String label, String value, String note) {
+        JPanel card = ConsoleUi.card();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.add(ConsoleUi.muted(label));
+        card.add(Box.createVerticalStrut(6));
+        JLabel strong = new JLabel(value);
+        strong.setFont(BrandTheme.semiBold(20f));
+        strong.setForeground(BrandTheme.FG_MUTED);
+        card.add(strong);
+        card.add(Box.createVerticalStrut(4));
+        card.add(ConsoleUi.muted(note));
+        return card;
+    }
+
+    private static JPanel emptyChart(String title, String unit) {
+        JPanel card = ConsoleUi.card();
+        card.setLayout(new BorderLayout(0, 8));
+        JPanel head = new JPanel(new BorderLayout());
+        head.setOpaque(false);
+        head.add(ConsoleUi.title(title + "  " + unit), BorderLayout.WEST);
+        head.add(ConsoleUi.muted("Measured"), BorderLayout.EAST);
+        card.add(head, BorderLayout.NORTH);
+        JPanel plot = new JPanel(new BorderLayout());
+        plot.setBackground(BrandTheme.CARD_ALT);
+        plot.setBorder(BorderFactory.createLineBorder(BrandTheme.BORDER));
+        plot.setPreferredSize(new Dimension(100, 150));
+        JLabel empty = ConsoleUi.muted("No telemetry");
+        empty.setHorizontalAlignment(SwingConstants.CENTER);
+        plot.add(empty, BorderLayout.CENTER);
+        card.add(plot, BorderLayout.CENTER);
         return card;
     }
 
@@ -879,6 +1040,12 @@ final class ConsoleScreens {
         v.setForeground(color);
         p.add(v);
         return p;
+    }
+
+    private static ConsoleUi.ConsoleButton disabledTool(String label) {
+        ConsoleUi.ConsoleButton button = ConsoleUi.button(label);
+        button.setEnabled(false);
+        return button;
     }
 
     private static JPanel labeledCombo(String label, String... items) {
