@@ -7,7 +7,7 @@ import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.io.InputStream;
 
-final class BrandTheme {
+public final class BrandTheme {
     static final Color CREAM = new Color(0xFB, 0xFA, 0xF5);
     static final Color INK = new Color(0x11, 0x11, 0x11);
     static final Color MUTED = new Color(0x6B, 0x67, 0x60);
@@ -18,6 +18,23 @@ final class BrandTheme {
     static final Color DARK_MUTED = new Color(0xA8, 0xA8, 0xA8);
     static final Color WHITE = Color.WHITE;
 
+    public static final Color BG = new Color(0x14, 0x16, 0x1A);
+    public static final Color CARD = new Color(0x1C, 0x1F, 0x26);
+    public static final Color CARD_ALT = new Color(0x18, 0x1B, 0x21);
+    public static final Color BORDER = new Color(0x2E, 0x33, 0x3C);
+    public static final Color FG = new Color(0xE8, 0xED, 0xF3);
+    public static final Color FG_MUTED = new Color(0x9A, 0xA3, 0xAD);
+    public static final Color PRIMARY = new Color(0xE8, 0x77, 0x22);
+    public static final Color PRIMARY_FG = new Color(0x14, 0x16, 0x1A);
+    public static final Color SECONDARY = new Color(0x2A, 0x2F, 0x38);
+    public static final Color OK = new Color(0x3D, 0xC9, 0x7A);
+    public static final Color WARNING = new Color(0xE0, 0xB0, 0x4A);
+    public static final Color CRITICAL = new Color(0xE0, 0x5A, 0x4A);
+    public static final Color AI = new Color(0x6E, 0xB6, 0xD6);
+    public static final Color SELECTION = new Color(0xE8, 0x77, 0x22, 36);
+    public static final Color INPUT = new Color(0x16, 0x19, 0x1F);
+    public static final Color HOVER = new Color(0x25, 0x29, 0x32);
+
     private static Font regular;
     private static Font medium;
     private static Font semiBold;
@@ -25,27 +42,34 @@ final class BrandTheme {
 
     private BrandTheme() {}
 
-    static void loadFonts() {
+    public static void loadFonts() {
         regular = load("/fonts/Inter-Regular.ttf", Font.PLAIN);
         medium = load("/fonts/Inter-Medium.ttf", Font.PLAIN);
         semiBold = load("/fonts/Inter-SemiBold.ttf", Font.PLAIN);
         bold = load("/fonts/Inter-Bold.ttf", Font.BOLD);
     }
 
-    static Font regular(float size) {
-        return regular.deriveFont(size);
+    public static Font regular(float size) {
+        return font(regular, Font.PLAIN, size);
     }
 
-    static Font medium(float size) {
-        return medium.deriveFont(size);
+    public static Font medium(float size) {
+        return font(medium, Font.PLAIN, size);
     }
 
-    static Font semiBold(float size) {
-        return semiBold.deriveFont(size);
+    public static Font semiBold(float size) {
+        return font(semiBold, Font.PLAIN, size);
     }
 
-    static Font bold(float size) {
-        return bold.deriveFont(size);
+    public static Font bold(float size) {
+        return font(bold, Font.BOLD, size);
+    }
+
+    private static Font font(Font base, int fallbackStyle, float size) {
+        if (base == null) {
+            return new Font(Font.SANS_SERIF, fallbackStyle, Math.round(size));
+        }
+        return base.deriveFont(size);
     }
 
     private static Font load(String path, int fallbackStyle) {

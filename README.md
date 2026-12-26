@@ -1,41 +1,61 @@
 # H DIMENSION
 
-Lokal Java Swing tətbiqi. Pəncərədə H DIMENSION brend nişanı görünür: kub həndəsəli H loqosu və söz nişanı. Windows, macOS və Linux-da JDK ilə işləyir.
+Local Java Swing desktop console for fleet monitoring. The app opens a dark fleet-console window with H DIMENSION branding. It is frontend-only: there is no telemetry engine and no AI backend. Screens start empty. Loading and Error are UI preview states, not live data.
 
-## Nə edir
+## What it does
 
-- Loqonu işıqlı fonda qara, qaranlıq rejimdə ağ göstərir
-- Pəncərə ölçüsü dəyişəndə nişanı mütənasib saxlayır
-- `Qaranlıq rejim` / `İşıqlı rejim` düyməsi və `Ctrl+D` görünüşü dəyişir
+- Top navigation: Fleet, Monitoring, AI SatOps, Reports, Activity and Log, Administration
+- Search, alerts, profile, platform menu, and a status bar
+- Monitoring pages: Quick Actions, Model Development, Analysis / ML, Data Import, Visualization
+- Empty tables and forms, with actions disabled when no data exists
+- New tab and platform dialogs
+- Notifications empty state
+- A status-bar **UI state** selector for Empty, Loading, and Error
 
-## Tələb
+## Requirements
 
-Kodu götürmək üçün:
-
-```bat
-git clone https://github.com/Elnurl/H_Dim_new-GUI.git h-dimension
-cd h-dimension
-```
-
-JDK 17 və ya daha yenisi. Yoxlamaq üçün:
+JDK 17 or newer:
 
 ```sh
 java -version
 javac -version
 ```
 
-İnterfeys şrifti Inter-dir; lisenziya `resources/fonts/OFL.txt` faylındadır.
+The interface font is Inter. The license is in `resources/fonts/OFL.txt`. Logo files stay in `resources/`.
 
-## macOS və Linux
+Clone:
 
-Layihə qovluğunda:
+```bat
+git clone https://github.com/Elnurl/H_Dim_new-GUI.git h-dimension
+cd h-dimension
+```
+
+## Windows
+
+In the project folder, from Command Prompt or PowerShell:
+
+```bat
+git pull
+run.bat
+```
+
+`run.bat` looks for a JDK on PATH and in common install folders such as `C:\Program Files\Microsoft`.
+
+For a single JAR:
+
+```bat
+build-jar.bat
+java -jar dist\h-dimension.jar
+```
+
+## macOS and Linux
 
 ```sh
 chmod +x run.sh
 ./run.sh
 ```
 
-Bir fayllıq JAR üçün:
+For a single JAR:
 
 ```sh
 chmod +x build-jar.sh
@@ -43,20 +63,11 @@ chmod +x build-jar.sh
 java -jar dist/h-dimension.jar
 ```
 
-## Windows
+## Using the console
 
-Layihə qovluğunda Command Prompt və ya PowerShell:
+1. Start on **Fleet**. The empty cards match the Figma empty state: no platform, no status, no tabs, no retrain signals.
+2. Click **No platform selected. Add a platform to begin.** to open the platform menu, then **Add+**.
+3. Open **Monitoring**, then **New tab**, and name the tab. After it is created, Quick Actions, Model Development, Analysis / ML, Data Import, and Visualization become available.
+4. Use the status-bar **UI state** control to preview Loading and Error. Those options are labeled UI states and do not fetch telemetry.
 
-```bat
-git pull
-run.bat
-```
-
-`run.bat` JDK-nı həm PATH-də, həm də `C:\Program Files\Microsoft` kimi adi quraşdırma qovluqlarında axtarır.
-
-Bir fayllıq JAR üçün:
-
-```bat
-build-jar.bat
-java -jar dist\h-dimension.jar
-```
+`design-preview/` is a local HTML layout reference only. The desktop app does not load sample telemetry, names, alerts, or report rows from that preview.
