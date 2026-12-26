@@ -10,6 +10,13 @@ Lokal Java Swing tətbiqi. Pəncərədə H DIMENSION brend nişanı görünür: 
 
 ## Tələb
 
+Kodu götürmək üçün:
+
+```bat
+git clone https://github.com/Elnurl/H_Dim_new-GUI.git h-dimension
+cd h-dimension
+```
+
 JDK 17 və ya daha yenisi. Yoxlamaq üçün:
 
 ```sh
