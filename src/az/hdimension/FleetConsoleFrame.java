@@ -56,7 +56,7 @@ final class FleetConsoleFrame extends JFrame {
     private final JComboBox<String> uiStateSelect = ConsoleUi.combo("Empty", "Loading", "Error");
 
     FleetConsoleFrame() {
-        super("H DIMENSION");
+        super("SDA");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(1280, 760));
         setPreferredSize(new Dimension(1600, 960));
@@ -305,25 +305,34 @@ final class FleetConsoleFrame extends JFrame {
         block.setOpaque(false);
         block.setLayout(new BoxLayout(block, BoxLayout.Y_AXIS));
         block.setAlignmentX(LEFT_ALIGNMENT);
+        JPanel nameRow = new JPanel(new BorderLayout());
+        nameRow.setOpaque(false);
+        nameRow.setAlignmentX(LEFT_ALIGNMENT);
+        nameRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        nameRow.setBorder(new EmptyBorder(8, 12, 6, 12));
         JLabel name = new JLabel(tab);
         name.setFont(BrandTheme.medium(12f));
         name.setForeground(BrandTheme.FG);
-        name.setBorder(new EmptyBorder(10, 12, 6, 12));
-        name.setAlignmentX(LEFT_ALIGNMENT);
-        block.add(name);
+        JLabel chevron = new JLabel(selectedChevron(tab));
+        chevron.setForeground(BrandTheme.FG_MUTED);
+        nameRow.add(name, BorderLayout.WEST);
+        nameRow.add(chevron, BorderLayout.EAST);
+        block.add(nameRow);
         boolean selected = tab.equals(currentTab);
-        if (!selected) {
-            name.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            name.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
+        nameRow.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        nameRow.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (tab.equals(currentTab)) {
+                    currentTab = null;
+                } else {
                     currentTab = tab;
                     currentPage = "Quick Actions";
-                    showNav("Monitoring");
-                    refreshTabs();
                 }
-            });
-        }
+                showNav("Monitoring");
+                refreshTabs();
+            }
+        });
         if (selected) {
             for (String page : PAGES) {
                 JLabel pageLabel = new JLabel(pageIcon(page) + "   " + page);
@@ -345,6 +354,10 @@ final class FleetConsoleFrame extends JFrame {
             }
         }
         return block;
+    }
+
+    private String selectedChevron(String tab) {
+        return tab.equals(currentTab) ? "▾" : "▸";
     }
 
     private static String pageIcon(String page) {
@@ -409,6 +422,7 @@ final class FleetConsoleFrame extends JFrame {
 
     private void selectMission(String mission) {
         currentMission = mission;
+        setTitle(mission == null || mission.isBlank() ? "SDA" : mission + " · SDA");
         refreshMissionControl();
         updateStatus();
         refreshContent();

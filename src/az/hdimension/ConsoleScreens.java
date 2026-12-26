@@ -209,11 +209,6 @@ final class ConsoleScreens {
             return error("Quick Actions", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Quick Actions"));
-        ConsoleUi.gap(page, 6);
-        page.add(ConsoleUi.muted(tab + "  ·  " + platform));
-        ConsoleUi.gap(page, 16);
-
         page.add(section("Tab Configuration", ConsoleUi.kv(new String[][] {
                 {"Tab", tab},
                 {"Subsystem", "—"},
@@ -310,13 +305,14 @@ final class ConsoleScreens {
             return error("Model Development", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Model Development"));
-        ConsoleUi.gap(page, 6);
-        page.add(ConsoleUi.muted(tab + "  ·  " + platform));
-        ConsoleUi.gap(page, 16);
         ConsoleUi.ConsoleButton add = ConsoleUi.primary("+ Add Model");
         add.setEnabled(false);
-        page.add(ConsoleUi.row(add));
+        JPanel toolbar = new JPanel(new BorderLayout());
+        toolbar.setOpaque(false);
+        toolbar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        toolbar.add(add, BorderLayout.WEST);
+        toolbar.add(ConsoleUi.muted(tab + " · " + platform), BorderLayout.EAST);
+        page.add(toolbar);
         ConsoleUi.gap(page, 12);
         DefaultTableModel models = ConsoleUi.emptyModel("Model", "Status", "Parameters", "Select", "Remove");
         page.add(ConsoleUi.tableCard("Models", ConsoleUi.table(models), "No models added."));
@@ -349,9 +345,6 @@ final class ConsoleScreens {
             return error("Analysis / ML", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Analysis / ML"));
-        ConsoleUi.gap(page, 16);
-
         JPanel monitor = ConsoleUi.card();
         monitor.setLayout(new BoxLayout(monitor, BoxLayout.Y_AXIS));
         monitor.add(ConsoleUi.title("Multi-Channel Data Monitoring"));
@@ -393,12 +386,23 @@ final class ConsoleScreens {
                 "XGBoost",
                 "Autoencoder"
         };
+        JPanel catalogList = new JPanel();
+        catalogList.setOpaque(true);
+        catalogList.setBackground(BrandTheme.CARD);
+        catalogList.setLayout(new BoxLayout(catalogList, BoxLayout.Y_AXIS));
         for (String name : catalog) {
             javax.swing.JCheckBox box = ConsoleUi.check(name);
             box.setEnabled(false);
             box.setAlignmentX(Component.LEFT_ALIGNMENT);
-            models.add(box);
+            catalogList.add(box);
         }
+        JScrollPane catalogScroll = new JScrollPane(catalogList);
+        catalogScroll.setBorder(BorderFactory.createLineBorder(BrandTheme.BORDER));
+        catalogScroll.getViewport().setBackground(BrandTheme.CARD);
+        catalogScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+        catalogScroll.setPreferredSize(new Dimension(100, 180));
+        catalogScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 180));
+        models.add(catalogScroll);
         ConsoleUi.gap(models, 8);
         models.add(ConsoleUi.muted("No models selected"));
         ConsoleUi.gap(models, 8);
@@ -483,8 +487,6 @@ final class ConsoleScreens {
             return error("Data Import", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Data Import"));
-        ConsoleUi.gap(page, 16);
         JPanel controls = ConsoleUi.card();
         controls.setLayout(new BoxLayout(controls, BoxLayout.Y_AXIS));
         controls.add(ConsoleUi.title("Monitoring Controls"));
@@ -603,8 +605,6 @@ final class ConsoleScreens {
             return error("Visualization", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Visualization"));
-        ConsoleUi.gap(page, 16);
         JPanel viz = ConsoleUi.card();
         viz.setLayout(new BoxLayout(viz, BoxLayout.Y_AXIS));
         viz.add(ConsoleUi.title("Data Visualization"));
@@ -809,8 +809,6 @@ final class ConsoleScreens {
             return error("Reports", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Reports"));
-        ConsoleUi.gap(page, 16);
         JPanel toolbar = ConsoleUi.card();
         toolbar.setLayout(new BorderLayout(12, 0));
         toolbar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 72));
@@ -836,9 +834,11 @@ final class ConsoleScreens {
         });
         toolbar.add(ConsoleUi.row(search, sort, refresh, open), BorderLayout.EAST);
         page.add(toolbar);
+        ConsoleUi.gap(page, 8);
+        page.add(ConsoleUi.muted("Newest files first — including automatically generated Auto / Fleet / Mission reports."));
         ConsoleUi.gap(page, 12);
         DefaultTableModel model = ConsoleUi.emptyModel("Name", "Kind", "Type", "Size", "Modified");
-        page.add(ConsoleUi.tableCard("Report library", ConsoleUi.table(model), "No reports"));
+        page.add(ConsoleUi.tableCard("Reports", ConsoleUi.table(model), "No reports"));
         return wrap(page);
     }
 
@@ -850,8 +850,6 @@ final class ConsoleScreens {
             return error("Activity and Log", retry);
         }
         JPanel page = ConsoleUi.stack();
-        page.add(ConsoleUi.pageTitle("Activity and Log"));
-        ConsoleUi.gap(page, 16);
         JPanel controls = ConsoleUi.card();
         controls.setLayout(new BorderLayout(8, 0));
         controls.setMaximumSize(new Dimension(Integer.MAX_VALUE, 72));

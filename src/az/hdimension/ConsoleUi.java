@@ -102,7 +102,7 @@ final class ConsoleUi {
     static JPanel card() {
         JPanel p = new JPanel();
         p.setOpaque(true);
-        p.setBackground(BrandTheme.CARD);
+        p.setBackground(BrandTheme.BG);
         p.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BrandTheme.BORDER),
                 new EmptyBorder(14, 16, 14, 16)));
