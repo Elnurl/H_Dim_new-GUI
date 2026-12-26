@@ -18,22 +18,23 @@ public final class BrandTheme {
     static final Color DARK_MUTED = new Color(0xA8, 0xA8, 0xA8);
     static final Color WHITE = Color.WHITE;
 
-    public static final Color BG = new Color(0x14, 0x16, 0x1A);
-    public static final Color CARD = new Color(0x1C, 0x1F, 0x26);
-    public static final Color CARD_ALT = new Color(0x18, 0x1B, 0x21);
-    public static final Color BORDER = new Color(0x2E, 0x33, 0x3C);
-    public static final Color FG = new Color(0xE8, 0xED, 0xF3);
-    public static final Color FG_MUTED = new Color(0x9A, 0xA3, 0xAD);
+    public static final Color BG = new Color(0xF4, 0xF6, 0xF8);
+    public static final Color CARD = new Color(0xFF, 0xFF, 0xFF);
+    public static final Color CARD_ALT = new Color(0xF7, 0xF8, 0xFA);
+    public static final Color BORDER = new Color(0xD5, 0xDB, 0xE3);
+    public static final Color FG = new Color(0x1A, 0x1F, 0x26);
+    public static final Color FG_MUTED = new Color(0x5C, 0x67, 0x70);
     public static final Color PRIMARY = new Color(0xE8, 0x77, 0x22);
-    public static final Color PRIMARY_FG = new Color(0x14, 0x16, 0x1A);
-    public static final Color SECONDARY = new Color(0x2A, 0x2F, 0x38);
-    public static final Color OK = new Color(0x3D, 0xC9, 0x7A);
-    public static final Color WARNING = new Color(0xE0, 0xB0, 0x4A);
-    public static final Color CRITICAL = new Color(0xE0, 0x5A, 0x4A);
-    public static final Color AI = new Color(0x6E, 0xB6, 0xD6);
+    public static final Color PRIMARY_FG = new Color(0xFF, 0xFF, 0xFF);
+    public static final Color SECONDARY = new Color(0xEE, 0xF1, 0xF4);
+    public static final Color OK = new Color(0x1F, 0x8A, 0x4C);
+    public static final Color WARNING = new Color(0xB5, 0x7E, 0x12);
+    public static final Color CRITICAL = new Color(0xC4, 0x3C, 0x32);
+    public static final Color AI = new Color(0x2F, 0x6F, 0x8F);
     public static final Color SELECTION = new Color(0xE8, 0x77, 0x22, 36);
-    public static final Color INPUT = new Color(0x16, 0x19, 0x1F);
-    public static final Color HOVER = new Color(0x25, 0x29, 0x32);
+    public static final Color INPUT = new Color(0xFF, 0xFF, 0xFF);
+    public static final Color HOVER = new Color(0xE4, 0xE9, 0xEF);
+    public static final Color CONSOLE = new Color(0xF7, 0xF8, 0xFA);
 
     private static Font regular;
     private static Font medium;

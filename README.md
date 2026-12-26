@@ -1,6 +1,6 @@
 # H DIMENSION
 
-Local Java Swing desktop console for fleet monitoring. The app opens a dark fleet-console window. The header starts with an Add mission control. It is frontend-only: there is no telemetry engine and no AI backend. Screens start empty. Loading and Error are UI preview states, not live data.
+Local Java Swing desktop console for fleet monitoring. The app opens a light fleet-console window. The header starts with an Add mission control. It is frontend-only: there is no telemetry engine and no AI backend. Screens start empty. Loading and Error are UI preview states, not live data.
 
 ## What it does
 

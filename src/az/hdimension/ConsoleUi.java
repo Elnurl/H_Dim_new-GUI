@@ -102,7 +102,7 @@ final class ConsoleUi {
     static JPanel card() {
         JPanel p = new JPanel();
         p.setOpaque(true);
-        p.setBackground(BrandTheme.BG);
+        p.setBackground(BrandTheme.CARD);
         p.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BrandTheme.BORDER),
                 new EmptyBorder(14, 16, 14, 16)));
@@ -280,7 +280,7 @@ final class ConsoleUi {
         a.setEditable(false);
         a.setLineWrap(true);
         a.setWrapStyleWord(true);
-        a.setBackground(new Color(0x0B, 0x0D, 0x10));
+        a.setBackground(BrandTheme.CONSOLE);
         a.setForeground(BrandTheme.FG_MUTED);
         a.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         a.setBorder(new EmptyBorder(10, 12, 10, 12));
