@@ -57,7 +57,7 @@ final class ConsoleScreens {
         return wrap(page);
     }
 
-    static JPanel fleet(UiState state, List<String> tabs, String platform, Runnable retry, Runnable addPlatform) {
+    static JPanel fleet(UiState state, List<String> tabs, String mission, Runnable retry, Runnable addMission) {
         if (state == UiState.LOADING) {
             return loading("Fleet");
         }
@@ -67,17 +67,17 @@ final class ConsoleScreens {
         JPanel page = ConsoleUi.stack();
         page.add(ConsoleUi.pageTitle("Fleet"));
         ConsoleUi.gap(page, 6);
-        boolean noPlatform = platform == null || platform.isBlank() || "No platform".equals(platform);
-        JLabel subtitle = ConsoleUi.muted(noPlatform
-                ? "No platform selected. Add a platform to begin."
-                : "Platform · " + platform);
+        boolean noMission = mission == null || mission.isBlank() || "No mission".equals(mission);
+        JLabel subtitle = ConsoleUi.muted(noMission
+                ? "No mission selected. Add a mission to begin."
+                : "Mission · " + mission);
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        if (noPlatform && addPlatform != null) {
+        if (noMission && addMission != null) {
             subtitle.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
             subtitle.addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
                 public void mouseClicked(java.awt.event.MouseEvent e) {
-                    addPlatform.run();
+                    addMission.run();
                 }
             });
         }
@@ -91,7 +91,7 @@ final class ConsoleScreens {
         status.add(ConsoleUi.kv(new String[][] {
                 {"Status", "—"},
                 {"Last update", "—"},
-                {"Platform", noPlatform ? "—" : platform}
+                {"Mission", noMission ? "—" : mission}
         }));
         page.add(status);
         ConsoleUi.gap(page, 12);
@@ -170,7 +170,7 @@ final class ConsoleScreens {
                 {"Dataset window", "—"},
                 {"Data source", "—"},
                 {"Models", "—"},
-                {"Platform", platform}
+                {"Mission", platform}
         })));
         ConsoleUi.gap(page, 12);
 

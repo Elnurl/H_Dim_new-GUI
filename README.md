@@ -1,14 +1,14 @@
 # H DIMENSION
 
-Local Java Swing desktop console for fleet monitoring. The app opens a dark fleet-console window with H DIMENSION branding. It is frontend-only: there is no telemetry engine and no AI backend. Screens start empty. Loading and Error are UI preview states, not live data.
+Local Java Swing desktop console for fleet monitoring. The app opens a dark fleet-console window. The header starts with an Add mission control. It is frontend-only: there is no telemetry engine and no AI backend. Screens start empty. Loading and Error are UI preview states, not live data.
 
 ## What it does
 
 - Top navigation: Fleet, Monitoring, AI SatOps, Reports, Activity and Log, Administration
-- Search, alerts, profile, platform menu, and a status bar
+- Mission switcher, search, alerts, profile, and a status bar
 - Monitoring pages: Quick Actions, Model Development, Analysis / ML, Data Import, Visualization
 - Empty tables and forms, with actions disabled when no data exists
-- New tab and platform dialogs
+- New tab and add mission dialogs
 - Notifications empty state
 - A status-bar **UI state** selector for Empty, Loading, and Error
 
@@ -65,8 +65,8 @@ java -jar dist/h-dimension.jar
 
 ## Using the console
 
-1. Start on **Fleet**. The empty cards match the Figma empty state: no platform, no status, no tabs, no retrain signals.
-2. Click **No platform selected. Add a platform to begin.** to open the platform menu, then **Add+**.
+1. Start on **Fleet**. The empty cards show no mission, no status, no tabs, and no retrain signals.
+2. Click **Add mission** in the header, or **No mission selected. Add a mission to begin.**, and name the mission. After a mission exists, the header shows its name and a menu with **Add+**.
 3. Open **Monitoring**, then **New tab**, and name the tab. After it is created, Quick Actions, Model Development, Analysis / ML, Data Import, and Visualization become available.
 4. Use the status-bar **UI state** control to preview Loading and Error. Those options are labeled UI states and do not fetch telemetry.
 
